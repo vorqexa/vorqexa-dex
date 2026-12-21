@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import OrderlyProvider from "@/components/orderlyProvider";
 import { HttpsRequiredWarning } from "@/components/HttpsRequiredWarning";
+import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { withBasePath } from "./utils/base-path";
 import { getSEOConfig, getUserLanguage } from "./utils/seo";
 
@@ -18,6 +19,7 @@ export default function App() {
         <link rel="icon" type="image/webp" href={withBasePath("/favicon.webp")} />
       </Helmet>
       <HttpsRequiredWarning />
+      <InstallAppPrompt />
       <OrderlyProvider>
         <Outlet />
       </OrderlyProvider>
