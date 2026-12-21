@@ -1,6 +1,6 @@
 import { FC, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Globe, Send } from "lucide-react";
+import { Download, Globe, Send } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -10,6 +10,7 @@ import {
 } from "@orderly.network/ui";
 import { LeftNavProps, LeftNavItem } from "@orderly.network/ui-scaffold";
 import { withBasePath } from "@/utils/base-path";
+import { isStandalone, openInstallSheet } from "@/utils/pwa-install";
 import {
   getRuntimeConfig,
   getRuntimeConfigBoolean,
@@ -87,6 +88,27 @@ const LeftNavSheet = modal.create<LeftNavUIProps>((props) => {
                   />
                 ))}
               </>
+            )}
+
+            {!isStandalone() && (
+              <button
+                type="button"
+                onClick={() => {
+                  hide();
+                  openInstallSheet();
+                }}
+                className="oui-flex oui-w-full oui-items-center oui-gap-3 oui-px-3 oui-py-4 hover:oui-bg-base-7 oui-bg-transparent oui-border-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className="oui-flex oui-shrink-0 oui-items-center oui-justify-center oui-text-base-contrast-80"
+                >
+                  <Download size={20} />
+                </span>
+                <div className="oui-text-base oui-font-semibold oui-text-base-contrast-80">
+                  Download App
+                </div>
+              </button>
             )}
 
             {Array.isArray(props?.externalLinks) &&
