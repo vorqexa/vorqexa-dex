@@ -1,6 +1,20 @@
+import { withBasePath } from "@/utils/base-path";
+
 export const LoadingSpinner = () => (
-  <div className="loading-container">
-    <div className="loading-spinner"></div>
+  <div
+    className="loading-container"
+    role="status"
+    aria-live="polite"
+    aria-label="Loading"
+  >
+    <img
+      className="loading-logo"
+      src={withBasePath("/logo.webp")}
+      alt=""
+      width={160}
+      height={40}
+      draggable={false}
+    />
     <style>
       {`
         .loading-container {
@@ -9,26 +23,30 @@ export const LoadingSpinner = () => (
           align-items: center;
           width: 100%;
           height: 100vh;
-          background-color: rgba(0, 0, 0, 0.03);
+          background-color: #000;
         }
-        .loading-spinner {
-          width: 50px;
-          height: 50px;
-          border: 4px solid rgba(0, 0, 0, 0.1);
-          border-radius: 50%;
-          border-left-color: #09f;
-          animation: spin 1s linear infinite;
+        .loading-logo {
+          width: 160px;
+          height: auto;
+          animation: logo-pulse 1.6s ease-in-out infinite;
         }
-        @keyframes spin {
-          0% {
-            transform: rotate(0deg);
+        @keyframes logo-pulse {
+          0%, 100% {
+            opacity: 0.35;
+            transform: scale(0.96);
           }
-          100% {
-            transform: rotate(360deg);
+          50% {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .loading-logo {
+            animation: none;
+            opacity: 1;
           }
         }
       `}
     </style>
   </div>
 );
-
