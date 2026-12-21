@@ -1,0 +1,52 @@
+# pnpm settings for this repo (pnpm ≥10 reads settings from here, not from a
+# package.json "pnpm" field).
+#
+# Overrides mirror what the yarn "resolutions" block used to pin. The
+# @walletconnect overrides replace yarn v1's broken hoisting, which placed
+# sign-client 2.21.4 next to utils 2.21.1 and broke the build ("LimitedSet is
+# not exported by @walletconnect/utils"); one version for the whole line keeps
+# every copy self-consistent.
+overrides:
+  '@amplitude/analytics-browser': 2.11.13
+  '@reown/appkit': 1.7.8
+  '@walletconnect/core': 2.21.7
+  '@walletconnect/ethereum-provider': 2.21.7
+  '@walletconnect/sign-client': 2.21.7
+  '@walletconnect/types': 2.21.7
+  '@walletconnect/universal-provider': 2.21.7
+  '@walletconnect/utils': 2.21.7
+
+# Ignored build scripts are an explicit decision below, not an install failure.
+strictDepBuilds: false
+
+# pnpm ≥11 only reads build-script permissions from `allowBuilds`
+# (onlyBuiltDependencies/ignoredBuiltDependencies were removed).
+#
+# Allowed: esbuild/unrs-resolver are needed by vite and the eslint TS resolver.
+#
+# Skipped so `pnpm install` stays deterministic and quiet: these are donation
+# banners (core-js, es5-ext, web3*), native speedups/fallbacks with pure-JS
+# equivalents (keccak, secp256k1, bufferutil, utf-8-validate, blake-hash,
+# bigint-buffer, tiny-secp256k1) or packages unused by the browser bundle (usb,
+# protobufjs CLI, @firebase/util).
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+  '@firebase/util': false
+  bigint-buffer: false
+  blake-hash: false
+  bufferutil: false
+  core-js: false
+  es5-ext: false
+  keccak: false
+  protobufjs: false
+  secp256k1: false
+  tiny-secp256k1: false
+  usb: false
+  utf-8-validate: false
+  web3: false
+  web3-bzz: false
+  web3-shh: false
+
+minimumReleaseAgeExclude:
+  - '@orderly.network/*'
