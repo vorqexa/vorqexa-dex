@@ -1,3 +1,100 @@
+# Vorqexa DEX
+
+Frontend for **https://dex.vorqexa.xyz**, built from the Orderly One DEX template (Vite + React, pnpm). Orderly runs the trading engine, so this repo only controls how the app looks and is delivered.
+
+> **Read this before changing anything.** This DEX handles real user funds. A small mistake in wallet or order code can cost users money. The boundaries below are rules, not suggestions.
+
+## Working boundaries
+
+### 🟢 Safe to change (low risk)
+
+Normal pull request, with a quick look on a preview address.
+
+| What | Where |
+| --- | --- |
+| Colors, fonts, radius, spacing | `app/styles/theme.css` |
+| Logos, favicon, PnL posters | `public/` (`logo.webp`, `logo-secondary.webp`, `favicon.webp`, `pnl/`) |
+| App icons and install (PWA) metadata | `public/icons/`, `scripts/generate-manifest.ts`, meta tags in `index.html` |
+| Text and translations | `app/locales/*.json` |
+| Menu labels and navigation look | `app/components/CustomLeftNav.tsx`, `app/components/CampaignsNavTitle.tsx` |
+| Documentation | `README.md`, `DEVELOPMENT.md` |
+| New, separate pages or components that do not touch wallets or orders | `app/pages/`, `app/components/` |
+
+### 🟡 Change carefully (needs a second pair of eyes)
+
+Open a pull request, test every item in the checklist below on a preview address, and get a review before merging.
+
+| What | Why it is risky |
+| --- | --- |
+| `public/config.js` (runtime settings: chains, wallet IDs, menus, restrictions, SEO) | Mirrors the Orderly One dashboard. Local edits can drift from the dashboard, and a redeploy from the dashboard may replace them. Prefer changing settings in the dashboard. |
+| `app/components/orderlyProvider/*`, `app/utils/config.tsx`, `app/main.tsx` | Wires the whole app to the Orderly SDK. A bad edit can blank the entire DEX. |
+| `app/utils/restriction-config.ts`, `app/hooks/useIpRestriction.ts` | Region and IP restrictions. Mistakes can block everyone or let blocked regions in. |
+| `public/sw.js` (service worker) | Caching mistakes can serve old trading code to users after an update. Never cache `/`, `/index.html` or `/config.js`. |
+| `vite.config.ts`, `build.ts`, `scripts/shared-runtime-plugin.ts` | Build setup. The app builds and loads plugins through it. |
+| `app/plugins/*` | Runtime plugin loading. |
+
+### 🔴 Do not change
+
+| What | Why |
+| --- | --- |
+| Wallet connection and order code: `app/components/orderlyProvider/walletConnector.tsx`, `privyConnector.tsx`, `app/utils/walletConfig.ts` | Direct user-funds risk. Only change with a security-aware developer reviewing every line. |
+| `VITE_ORDERLY_BROKER_ID`, `VITE_BROKER_EOA_ADDRESS`, `VITE_DEPLOYMENT_ENV` | Identify our broker account and network. A wrong value points users at the wrong account or network. |
+| Anything inside `@orderly.network/*` packages or `node_modules` | Orderly's SDK. Edits are lost on install and can break trading. |
+| `pnpm-lock.yaml` and the `overrides` in `pnpm-workspace.yaml` | Pinned versions (including WalletConnect) that fix known build breaks. Do not update or delete them casually. |
+| `public/tradingview/charting_library/` | Licensed chart library. Do not edit or republish it elsewhere. |
+| Private keys, passwords, API secrets | Never put them in this repo. Every `VITE_` value is visible to anyone who opens the site. |
+
+### What this repo cannot change
+
+These live on Orderly's side or in the Orderly One dashboard. Do not try to change them in code:
+
+- Matching engine, order books, liquidity, margin and liquidation rules, funding rates.
+- Fee rates and fee settings (Orderly One dashboard → Fee settings).
+- Which markets exist, and listing rules (Orderly One dashboard).
+- Account balances, settlement and the blockchain layer.
+
+## Rules for everyone working here
+
+1. **Never work on `main`.** Create a branch, open a pull request, and merge only after review.
+2. **Never force-push** and never delete files by hand in the file explorer. Use `git rm` and a pull request, so every deletion can be undone.
+3. **Do not deploy to `dex.vorqexa.xyz` until the change has been tested on a separate preview address.**
+4. **Run these before opening a pull request:**
+   ```sh
+   pnpm typecheck
+   pnpm test
+   pnpm build
+   ```
+5. **Do not upgrade `@orderly.network/*` packages** without testing wallet connect, deposits, orders and withdrawals on testnet first.
+6. **Do not commit secrets.** Check `git status` and `git diff` before every commit.
+7. **If a change touches a 🟡 or 🔴 item, say so in the pull request description.**
+8. **Anything on Orderly's side goes through Orderly support.**
+
+## Test checklist before merging
+
+- [ ] The app loads with the right logo, colors and name.
+- [ ] Trading page, markets, portfolio and leaderboard all open.
+- [ ] Wallet connect opens and the supported wallets are listed (use testnet; do not sign real transactions).
+- [ ] The chart loads.
+- [ ] The page works on a phone, in the browser and when installed.
+- [ ] Installing and re-opening the app works, and the offline page shows with no connection.
+- [ ] Nothing in the browser console is red on the first load.
+
+## Local development
+
+Needs Node 20+ and pnpm 12.11.2 (`corepack enable` once).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev        # local server
+pnpm build      # production build
+```
+
+Runtime settings live in `public/config.js`. The theme lives in `app/styles/theme.css`.
+
+---
+
+## Original Orderly template documentation
+
 # Orderly Broker UI Template
 
 This template provides a quick way to set up a customized trading UI for Orderly Network brokers, built with Remix and deployable on Vercel.
