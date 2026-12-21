@@ -112,7 +112,7 @@ export const InstallAppPrompt: FC = () => {
     });
   }, []);
 
-  // Only open when the user explicitly requests Download App.
+  // Open only when the user explicitly requests Download App.
   useEffect(() => {
     const openNow = () => {
       if (isStandalone()) return;
@@ -206,11 +206,10 @@ export const InstallAppPrompt: FC = () => {
             "12px 22px calc(24px + env(safe-area-inset-bottom, 0px))",
           borderTopLeftRadius: 26,
           borderTopRightRadius: 26,
-          border: "1px solid rgba(191,255,198,0.13)",
+          border: "1px solid rgba(255,255,255,0.08)",
           borderBottom: "none",
-          background:
-            "linear-gradient(155deg, #17221d 0%, #101814 45%, #090d11 100%)",
-          boxShadow: "0 -18px 60px rgba(0,0,0,0.55)",
+          background: "rgb(var(--oui-color-fill))",
+          boxShadow: "0 -18px 60px rgba(0,0,0,0.35)",
           color: "#fff",
           textAlign: "center",
           transform: shown ? "translateY(0)" : "translateY(100%)",
@@ -246,7 +245,7 @@ export const InstallAppPrompt: FC = () => {
             justifyContent: "center",
             borderRadius: 12,
             border: "1px solid rgba(255,255,255,0.08)",
-            background: "rgba(255,255,255,0.06)",
+            background: "rgb(var(--oui-color-base-2))",
             color: "rgba(255,255,255,0.76)",
             cursor: "pointer",
           }}
@@ -264,9 +263,9 @@ export const InstallAppPrompt: FC = () => {
             alignItems: "center",
             justifyContent: "center",
             borderRadius: 23,
-            background: "rgba(191,255,198,0.09)",
-            border: "1px solid rgba(191,255,198,0.18)",
-            boxShadow: "0 0 35px rgba(191,255,198,0.08)",
+            background: "rgb(var(--oui-color-base-2))",
+            border: "1px solid rgba(255,255,255,0.08)",
+            boxShadow: "none",
           }}
         >
           <img
@@ -384,7 +383,7 @@ export const InstallAppPrompt: FC = () => {
               fontWeight: 800,
               fontFamily: "inherit",
               cursor: "pointer",
-              boxShadow: "0 8px 25px rgba(191,255,198,0.14)",
+              boxShadow: "none",
             }}
           >
             <Download size={19} />
