@@ -1,5 +1,3 @@
-import { withBasePath } from "@/utils/base-path";
-
 export const LoadingSpinner = () => (
   <div
     className="loading-container"
@@ -7,14 +5,12 @@ export const LoadingSpinner = () => (
     aria-live="polite"
     aria-label="Loading"
   >
-    <img
-      className="loading-logo"
-      src={withBasePath("/logo.webp")}
-      alt=""
-      width={160}
-      height={40}
-      draggable={false}
-    />
+    <div className="loading-bars" aria-hidden="true">
+      <span className="loading-bar bar-one" />
+      <span className="loading-bar bar-two" />
+      <span className="loading-bar bar-three" />
+    </div>
+
     <style>
       {`
         .loading-container {
@@ -25,24 +21,55 @@ export const LoadingSpinner = () => (
           height: 100vh;
           background-color: #000;
         }
-        .loading-logo {
-          width: 160px;
-          height: auto;
-          animation: logo-pulse 1.6s ease-in-out infinite;
+
+        .loading-bars {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          height: 48px;
         }
-        @keyframes logo-pulse {
-          0%, 100% {
-            opacity: 0.35;
-            transform: scale(0.96);
+
+        .loading-bar {
+          display: block;
+          width: 7px;
+          height: 44px;
+          border-radius: 3px;
+          background-color: #BFFFC6;
+          transform: scaleY(0.25);
+          transform-origin: center;
+          animation: market-signal 700ms ease-in-out infinite alternate;
+          will-change: transform;
+        }
+
+        .bar-one {
+          animation-delay: 0ms;
+        }
+
+        .bar-two {
+          animation-delay: 180ms;
+        }
+
+        .bar-three {
+          animation-delay: 360ms;
+        }
+
+        @keyframes market-signal {
+          from {
+            transform: scaleY(0.25);
+            opacity: 0.55;
           }
-          50% {
+
+          to {
+            transform: scaleY(1);
             opacity: 1;
-            transform: scale(1);
           }
         }
+
         @media (prefers-reduced-motion: reduce) {
-          .loading-logo {
+          .loading-bar {
             animation: none;
+            transform: scaleY(0.65);
             opacity: 1;
           }
         }
