@@ -41,9 +41,7 @@ const LeftNavUI: FC<LeftNavUIProps> = (props) => {
       onClick={showModal}
       className={props?.className}
       aria-label="Open navigation menu"
-      style={{
-        zoom: "1.2",
-      }}
+      style={{ zoom: "1.2" }}
     >
       <VectorIcon />
     </button>
@@ -57,80 +55,103 @@ const LeftNavSheet = modal.create<LeftNavUIProps>((props) => {
     <Sheet open={visible} onOpenChange={onOpenChange}>
       <SheetContent
         side="left"
-        className="oui-w-[276px] oui-bg-base-8"
+        className="oui-w-[276px] oui-bg-base-8 oui-border-r oui-border-line-12"
         closeable
         closeableSize={24}
         closeOpacity={0.54}
       >
-        <div className="oui-relative oui-flex oui-h-full oui-flex-col oui-gap-3">
-          <div className="oui-mt-[6px] oui-flex oui-h-[44px] oui-items-center">
+        <div className="oui-flex oui-h-full oui-flex-col">
+          <header className="oui-flex oui-min-h-[76px] oui-items-center oui-border-b oui-border-line-12 oui-px-4 oui-py-4">
             {getRuntimeConfigBoolean("VITE_HAS_PRIMARY_LOGO") ? (
               <img
                 src={withBasePath("/logo.webp")}
-                alt="logo"
-                className="oui-h-[32px]"
+                alt="Vorqexa DEX"
+                className="oui-h-[32px] oui-max-w-[190px] oui-object-contain oui-object-left"
               />
             ) : (
-              <h1 className="oui-text-base-contrast-80 oui-font-bold">
-                {getRuntimeConfig("VITE_ORDERLY_BROKER_NAME")}
-              </h1>
+              <div className="oui-flex oui-flex-col oui-gap-1">
+                <h1 className="oui-text-base oui-font-bold oui-text-base-contrast-80">
+                  {getRuntimeConfig("VITE_ORDERLY_BROKER_NAME") || "Vorqexa DEX"}
+                </h1>
+                <span className="oui-text-xs oui-text-base-contrast-54">
+                  Navigation
+                </span>
+              </div>
             )}
-          </div>
+          </header>
 
-          <div className="oui-flex oui-h-[calc(100vh-120px)] oui-flex-col oui-items-start oui-overflow-y-auto">
+          <div className="oui-flex-1 oui-overflow-y-auto oui-px-3 oui-py-4">
             {Array.isArray(props?.menus) && props.menus.length > 0 && (
-              <>
-                {props.menus?.map((item) => (
+              <nav
+                aria-label="Main navigation"
+                className="oui-flex oui-flex-col oui-gap-1"
+              >
+                {props.menus.map((item) => (
                   <NavItem
                     item={item}
                     key={`item-${item.name}`}
                     onLinkClick={hide}
                   />
                 ))}
-              </>
+              </nav>
             )}
 
             {!isStandalone() && (
-              <button
-                type="button"
-                onClick={() => {
-                  hide();
-                  openInstallSheet();
-                }}
-                className="oui-flex oui-w-full oui-items-center oui-gap-3 oui-px-3 oui-py-4 hover:oui-bg-base-7 oui-bg-transparent oui-border-none"
-              >
-                <span
-                  aria-hidden="true"
-                  className="oui-flex oui-shrink-0 oui-items-center oui-justify-center oui-text-base-contrast-80"
+              <div className="oui-mt-4 oui-border-t oui-border-line-12 oui-pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    hide();
+                    openInstallSheet();
+                  }}
+                  className="oui-flex oui-w-full oui-items-center oui-gap-3 oui-rounded-xl oui-border oui-border-line-12 oui-bg-base-7 oui-px-3 oui-py-3 oui-text-left oui-transition-colors hover:oui-bg-base-6"
                 >
-                  <Download size={20} />
-                </span>
-                <div className="oui-text-base oui-font-semibold oui-text-base-contrast-80">
-                  Download App
-                </div>
-              </button>
+                  <span
+                    aria-hidden="true"
+                    className="oui-flex oui-h-9 oui-w-9 oui-shrink-0 oui-items-center oui-justify-center oui-rounded-xl"
+                    style={{
+                      color: "#BFFFC6",
+                      background: "rgba(191, 255, 198, 0.10)",
+                      border: "1px solid rgba(191, 255, 198, 0.14)",
+                    }}
+                  >
+                    <Download size={18} />
+                  </span>
+                  <span className="oui-flex oui-min-w-0 oui-flex-col oui-gap-0.5">
+                    <span className="oui-text-sm oui-font-semibold oui-text-base-contrast-80">
+                      Download App
+                    </span>
+                    <span className="oui-text-xs oui-text-base-contrast-54">
+                      Install for quicker access
+                    </span>
+                  </span>
+                </button>
+              </div>
             )}
 
             {Array.isArray(props?.externalLinks) &&
               props.externalLinks.length > 0 && (
-                <div className="oui-w-full oui-mt-3 oui-border-t oui-border-line-12 oui-pt-4">
-                  <div
-                    className="oui-px-3 oui-pb-2 oui-font-semibold oui-uppercase oui-text-base-contrast-36"
-                    style={{ fontSize: 11, letterSpacing: "0.08em" }}
-                  >
+                <section className="oui-mt-5 oui-border-t oui-border-line-12 oui-pt-4">
+                  <h2 className="oui-px-3 oui-pb-2 oui-text-[11px] oui-font-bold oui-uppercase oui-tracking-[0.12em] oui-text-base-contrast-36">
                     Community
-                  </div>
-                  <div className="oui-flex oui-w-full oui-flex-col oui-gap-1">
-                    {props.externalLinks?.map((item) => (
+                  </h2>
+                  <div className="oui-flex oui-flex-col oui-gap-1">
+                    {props.externalLinks.map((item) => (
                       <ExternalNavItem
                         item={item}
                         key={`external-${item.name}`}
                       />
                     ))}
                   </div>
-                </div>
+                </section>
               )}
           </div>
+
+          <footer className="oui-border-t oui-border-line-12 oui-px-4 oui-py-3">
+            <span className="oui-text-[10px] oui-font-semibold oui-uppercase oui-tracking-[0.14em] oui-text-base-contrast-36">
+              Vorqexa DEX
+            </span>
+          </footer>
         </div>
       </SheetContent>
     </Sheet>
@@ -147,13 +168,12 @@ const NavItem: FC<NavItemProps> = ({ item, onLinkClick }) => {
 
   if (customRender) {
     return (
-      <button
-        type="button"
+      <div
+        className="oui-w-full oui-rounded-xl oui-transition-colors hover:oui-bg-base-7"
         onClick={onLinkClick}
-        className="oui-flex oui-items-center oui-gap-3 oui-px-3 oui-py-4 oui-w-full hover:oui-bg-base-7 oui-bg-transparent oui-border-none"
       >
         {customRender({ name, href })}
-      </button>
+      </div>
     );
   }
 
@@ -162,17 +182,27 @@ const NavItem: FC<NavItemProps> = ({ item, onLinkClick }) => {
       {icon && (
         <span
           aria-hidden="true"
-          className="oui-flex oui-shrink-0 oui-items-center oui-justify-center oui-text-base-contrast-80"
+          className="oui-flex oui-h-9 oui-w-9 oui-shrink-0 oui-items-center oui-justify-center oui-rounded-xl"
+          style={{
+            color: "#BFFFC6",
+            background: "rgba(191, 255, 198, 0.08)",
+            border: "1px solid rgba(191, 255, 198, 0.10)",
+          }}
         >
           {icon}
         </span>
       )}
-      <div className="oui-text-base oui-font-semibold oui-text-base-contrast-80">
+
+      <span className="oui-min-w-0 oui-flex-1 oui-text-sm oui-font-semibold oui-text-base-contrast-80">
         {name}
-      </div>
+      </span>
+
       {trailing}
     </>
   );
+
+  const itemClassName =
+    "oui-flex oui-min-h-[52px] oui-w-full oui-items-center oui-gap-3 oui-rounded-xl oui-px-3 oui-py-2 oui-no-underline oui-transition-colors hover:oui-bg-base-7";
 
   if (target) {
     return (
@@ -181,7 +211,7 @@ const NavItem: FC<NavItemProps> = ({ item, onLinkClick }) => {
         target={target}
         rel={target === "_blank" ? "noopener noreferrer" : undefined}
         onClick={onLinkClick}
-        className="oui-flex oui-items-center oui-gap-3 oui-px-3 oui-py-4 oui-w-full hover:oui-bg-base-7 oui-no-underline"
+        className={itemClassName}
       >
         {content}
       </a>
@@ -189,11 +219,7 @@ const NavItem: FC<NavItemProps> = ({ item, onLinkClick }) => {
   }
 
   return (
-    <Link
-      to={href}
-      onClick={onLinkClick}
-      className="oui-flex oui-items-center oui-gap-3 oui-px-3 oui-py-4 oui-w-full hover:oui-bg-base-7 oui-no-underline"
-    >
+    <Link to={href} onClick={onLinkClick} className={itemClassName}>
       {content}
     </Link>
   );
@@ -211,10 +237,14 @@ type Platform = "x" | "telegram" | "github" | "other";
 
 const detectPlatform = (name: string, href: string): Platform => {
   const text = `${name} ${href}`.toLowerCase();
-  if (/(^|[^a-z])x\.com|twitter\.com|(^|\s)x(\s|$)|twitter/.test(text))
+
+  if (/(^|[^a-z])x\.com|twitter\.com|(^|\s)x(\s|$)|twitter/.test(text)) {
     return "x";
+  }
+
   if (/t\.me|telegram/.test(text)) return "telegram";
   if (/github\.com|github/.test(text)) return "github";
+
   return "other";
 };
 
@@ -242,13 +272,15 @@ const GitHubLogo: FC<{ size?: number }> = ({ size = 18 }) => (
   </svg>
 );
 
-const PLATFORM_STYLE: Record<Platform, { color: string; background: string }> =
-  {
-    x: { color: "#ffffff", background: "rgba(255,255,255,0.10)" },
-    telegram: { color: "#2AABEE", background: "rgba(42,171,238,0.14)" },
-    github: { color: "#ffffff", background: "rgba(255,255,255,0.10)" },
-    other: { color: "#9aa0a6", background: "rgba(255,255,255,0.08)" },
-  };
+const PLATFORM_STYLE: Record<
+  Platform,
+  { color: string; background: string }
+> = {
+  x: { color: "#ffffff", background: "rgba(255,255,255,0.10)" },
+  telegram: { color: "#2AABEE", background: "rgba(42,171,238,0.14)" },
+  github: { color: "#ffffff", background: "rgba(255,255,255,0.10)" },
+  other: { color: "#BFFFC6", background: "rgba(191,255,198,0.08)" },
+};
 
 const PlatformIcon: FC<{ platform: Platform }> = ({ platform }) => {
   switch (platform) {
@@ -272,25 +304,21 @@ const ExternalNavItem: FC<ExternalNavItemProps> = ({ item }) => {
       href={item.href}
       target={item.target || "_blank"}
       rel="noopener noreferrer"
-      className="oui-flex oui-w-full oui-items-center oui-gap-3 oui-rounded-lg oui-px-3 oui-py-2 hover:oui-bg-base-7 oui-no-underline"
+      className="oui-flex oui-w-full oui-items-center oui-gap-3 oui-rounded-xl oui-px-3 oui-py-2 oui-no-underline oui-transition-colors hover:oui-bg-base-7"
     >
       <span
         aria-hidden="true"
-        className="oui-flex oui-shrink-0 oui-items-center oui-justify-center"
+        className="oui-flex oui-h-9 oui-w-9 oui-shrink-0 oui-items-center oui-justify-center oui-rounded-xl"
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 10,
           color: style.color,
           background: style.background,
+          border: "1px solid rgba(255,255,255,0.06)",
         }}
       >
         <PlatformIcon platform={platform} />
       </span>
-      <span
-        className="oui-min-w-0 oui-flex-1 oui-truncate oui-font-semibold oui-text-base-contrast-80"
-        style={{ fontSize: 13, lineHeight: "18px" }}
-      >
+
+      <span className="oui-min-w-0 oui-flex-1 oui-truncate oui-text-sm oui-font-semibold oui-text-base-contrast-80">
         {item.name}
       </span>
     </a>

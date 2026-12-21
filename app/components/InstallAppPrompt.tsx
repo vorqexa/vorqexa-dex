@@ -5,19 +5,12 @@ import {
   OPEN_INSTALL_EVENT,
   hasInstallPrompt,
   isIOS,
-  isMobileDevice,
   isStandalone,
   promptInstall,
-  rememberDismissedThisSession,
   subscribeInstall,
-  wasDismissedThisSession,
 } from "@/utils/pwa-install";
 
-/** Name shown in the popup title (displayed as "VORQEXA APP"). */
 const APP_LABEL = "Vorqexa";
-
-/** Delay before the popup appears on a fresh visit (milliseconds). */
-const SHOW_DELAY_MS = 1500;
 
 const ShareGlyph: FC = () => (
   <svg
@@ -55,38 +48,50 @@ const PlusSquareGlyph: FC = () => (
   </svg>
 );
 
-const Step: FC<{ n: number; children: ReactNode }> = ({ n, children }) => (
+const Step: FC<{ n: number; children: ReactNode }> = ({
+  n,
+  children,
+}) => (
   <li
     style={{
       display: "flex",
       alignItems: "center",
       gap: 12,
-      padding: "10px 12px",
+      padding: "12px",
       borderRadius: 12,
-      background: "rgba(255,255,255,0.05)",
+      background: "rgba(255,255,255,0.045)",
+      border: "1px solid rgba(255,255,255,0.06)",
       fontSize: 13,
-      lineHeight: "18px",
-      color: "rgba(255,255,255,0.82)",
+      lineHeight: "19px",
+      color: "rgba(255,255,255,0.84)",
     }}
   >
     <span
       style={{
         flexShrink: 0,
-        width: 22,
-        height: 22,
-        borderRadius: 11,
+        width: 26,
+        height: 26,
+        borderRadius: 9,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontSize: 11,
-        fontWeight: 700,
-        color: "rgb(var(--oui-color-primary-contrast))",
-        background: "rgb(var(--oui-color-primary))",
+        fontSize: 12,
+        fontWeight: 800,
+        color: "#071009",
+        background: "#BFFFC6",
       }}
     >
       {n}
     </span>
-    <span style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+
+    <span
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+        flexWrap: "wrap",
+      }}
+    >
       {children}
     </span>
   </li>
@@ -94,62 +99,74 @@ const Step: FC<{ n: number; children: ReactNode }> = ({ n, children }) => (
 
 export const InstallAppPrompt: FC = () => {
   const [open, setOpen] = useState(false);
-  const [shown, setShown] = useState(false); // drives the slide-up animation
+  const [shown, setShown] = useState(false);
   const [canInstall, setCanInstall] = useState(hasInstallPrompt());
   const [ios] = useState(isIOS());
 
-  // Keep "can the browser install directly?" up to date.
+  // Keep browser installation availability up to date.
   useEffect(() => {
     setCanInstall(hasInstallPrompt());
-    return subscribeInstall(() => setCanInstall(hasInstallPrompt()));
+
+    return subscribeInstall(() => {
+      setCanInstall(hasInstallPrompt());
+    });
   }, []);
 
-  // Open automatically on a fresh visit, and when the menu asks for it.
+  // Open only when the user explicitly requests Download App.
   useEffect(() => {
-    if (!isMobileDevice() || isStandalone()) return;
+    const openNow = () => {
+      if (isStandalone()) return;
 
-    const openNow = () => setOpen(true);
+      setCanInstall(hasInstallPrompt());
+      setOpen(true);
+    };
+
     window.addEventListener(OPEN_INSTALL_EVENT, openNow);
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    if (!wasDismissedThisSession()) {
-      timer = setTimeout(openNow, SHOW_DELAY_MS);
-    }
 
     return () => {
       window.removeEventListener(OPEN_INSTALL_EVENT, openNow);
-      if (timer) clearTimeout(timer);
     };
   }, []);
 
-  // Slide-up animation after the sheet mounts.
+  // Animate the panel after it opens.
   useEffect(() => {
     if (!open) {
       setShown(false);
       return;
     }
+
     const frame = requestAnimationFrame(() => setShown(true));
+
     return () => cancelAnimationFrame(frame);
   }, [open]);
 
   const close = useCallback(() => {
-    rememberDismissedThisSession();
     setOpen(false);
   }, []);
 
-  // Close with the Escape key.
+  // Close with Escape.
   useEffect(() => {
     if (!open) return;
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, close]);
 
   const handleInstall = useCallback(async () => {
     const result = await promptInstall();
-    if (result !== "unavailable") close();
+
+    setCanInstall(hasInstallPrompt());
+
+    if (result !== "unavailable") {
+      close();
+    }
   }, [close]);
 
   if (!open) return null;
@@ -162,198 +179,256 @@ export const InstallAppPrompt: FC = () => {
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        background: shown ? "rgba(0,0,0,0.62)" : "rgba(0,0,0,0)",
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "center",
+        background: shown
+          ? "rgba(0,0,0,0.72)"
+          : "rgba(0,0,0,0)",
+        backdropFilter: "blur(5px)",
+        WebkitBackdropFilter: "blur(5px)",
         transition: "background 220ms ease",
       }}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Download the ${APP_LABEL} app`}
+        aria-labelledby="vorqexa-install-title"
+        aria-describedby="vorqexa-install-description"
         onClick={(event) => event.stopPropagation()}
         style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          maxWidth: 520,
-          margin: "0 auto",
-          padding: "10px 20px calc(20px + env(safe-area-inset-bottom, 0px))",
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          background: "#101113",
+          width: "100%",
+          maxWidth: 480,
+          maxHeight: "90vh",
+          overflowY: "auto",
+          position: "relative",
+          padding:
+            "12px 22px calc(24px + env(safe-area-inset-bottom, 0px))",
+          borderTopLeftRadius: 26,
+          borderTopRightRadius: 26,
           border: "1px solid rgba(255,255,255,0.08)",
           borderBottom: "none",
-          boxShadow: "0 -12px 40px rgba(0,0,0,0.5)",
+          background: "rgb(var(--oui-color-fill))",
+          boxShadow: "0 -18px 60px rgba(0,0,0,0.35)",
           color: "#fff",
           textAlign: "center",
           transform: shown ? "translateY(0)" : "translateY(100%)",
-          transition: "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+          transition: "transform 280ms cubic-bezier(0.22,1,0.36,1)",
+          fontFamily: "Manrope, sans-serif",
         }}
       >
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close"
-          style={{
-            position: "absolute",
-            top: 14,
-            right: 14,
-            width: 32,
-            height: 32,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 16,
-            border: "none",
-            background: "rgba(255,255,255,0.08)",
-            color: "rgba(255,255,255,0.7)",
-            cursor: "pointer",
-          }}
-        >
-          <X size={16} />
-        </button>
-
+        {/* Sheet handle */}
         <div
           aria-hidden="true"
           style={{
-            width: 40,
+            width: 42,
             height: 4,
-            margin: "0 auto 18px",
-            borderRadius: 2,
-            background: "rgba(255,255,255,0.18)",
+            margin: "0 auto 24px",
+            borderRadius: 4,
+            background: "rgba(255,255,255,0.20)",
           }}
         />
 
-        <div
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close install panel"
           style={{
-            width: 72,
-            height: 72,
-            margin: "0 auto 14px",
-            borderRadius: 20,
+            position: "absolute",
+            top: 20,
+            right: 20,
+            width: 36,
+            height: 36,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(255,255,255,0.06)",
+            borderRadius: 12,
             border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--oui-color-base-2))",
+            color: "rgba(255,255,255,0.76)",
+            cursor: "pointer",
+          }}
+        >
+          <X size={17} />
+        </button>
+
+        {/* App icon */}
+        <div
+          style={{
+            width: 76,
+            height: 76,
+            margin: "0 auto 17px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 23,
+            background: "rgb(var(--oui-color-base-2))",
+            border: "1px solid rgba(255,255,255,0.08)",
+            boxShadow: "none",
           }}
         >
           <img
             src={withBasePath("/favicon.webp")}
             alt=""
-            width={44}
-            height={44}
-            style={{ borderRadius: 10 }}
+            width={48}
+            height={48}
+            style={{
+              objectFit: "contain",
+              borderRadius: 12,
+            }}
           />
         </div>
 
-        <h2
+        {/* Brand label */}
+        <div
           style={{
-            margin: 0,
-            fontSize: 18,
-            fontWeight: 700,
-            letterSpacing: "0.04em",
-            textTransform: "uppercase",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 7,
+            marginBottom: 10,
+            padding: "6px 11px",
+            borderRadius: 30,
+            border: "1px solid rgba(191,255,198,0.17)",
+            background: "rgba(191,255,198,0.07)",
+            color: "#BFFFC6",
+            fontSize: 10,
+            fontWeight: 800,
+            letterSpacing: "0.13em",
           }}
         >
-          {APP_LABEL} App
-        </h2>
-        <p
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              background: "#BFFFC6",
+            }}
+          />
+          VORQEXA APP
+        </div>
+
+        <h2
+          id="vorqexa-install-title"
           style={{
-            margin: "8px auto 16px",
-            maxWidth: 340,
+            margin: 0,
+            fontSize: 25,
+            lineHeight: "32px",
+            fontWeight: 800,
+            letterSpacing: "-0.8px",
+            color: "#F5F8F6",
+          }}
+        >
+          Trade anywhere.
+          <br />
+          <span style={{ color: "#BFFFC6" }}>Stay connected.</span>
+        </h2>
+
+        <p
+          id="vorqexa-install-description"
+          style={{
+            maxWidth: 330,
+            margin: "12px auto 22px",
             fontSize: 13,
-            lineHeight: "19px",
+            lineHeight: "21px",
             color: "rgba(255,255,255,0.62)",
           }}
         >
-          Add it to your home screen for faster access.
+          Add Vorqexa to your home screen for convenient access to your
+          trading experience.
         </p>
 
+        {/* Installation instructions */}
         {ios ? (
           <ol
             style={{
               listStyle: "none",
-              margin: "0 0 16px",
-              padding: 0,
               display: "flex",
               flexDirection: "column",
-              gap: 8,
+              gap: 9,
+              margin: "0 0 18px",
+              padding: 0,
               textAlign: "left",
             }}
           >
             <Step n={1}>
-              Tap <ShareGlyph /> <strong>Share</strong> in the browser bar
+              Tap <ShareGlyph /> <strong>Share</strong> in Safari.
             </Step>
-            <Step n={2}>
-              Scroll and tap <PlusSquareGlyph />{" "}
-              <strong>Add to Home Screen</strong>
-            </Step>
-            <Step n={3}>
-              Tap <strong>Add</strong>, then open the app from your home screen
-            </Step>
-          </ol>
-        ) : canInstall ? null : (
-          <ol
-            style={{
-              listStyle: "none",
-              margin: "0 0 16px",
-              padding: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              textAlign: "left",
-            }}
-          >
-            <Step n={1}>
-              Tap the <strong>⋮ menu</strong> in your browser
-            </Step>
-            <Step n={2}>
-              Tap <strong>Install app</strong> or{" "}
-              <strong>Add to Home screen</strong>
-            </Step>
-          </ol>
-        )}
 
-        {!ios && canInstall && (
+            <Step n={2}>
+              Select <PlusSquareGlyph />{" "}
+              <strong>Add to Home Screen.</strong>
+            </Step>
+
+            <Step n={3}>
+              Tap <strong>Add</strong> to finish.
+            </Step>
+          </ol>
+        ) : canInstall ? (
           <button
             type="button"
             onClick={handleInstall}
             style={{
               width: "100%",
-              height: 48,
+              minHeight: 52,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 8,
+              gap: 9,
               border: "none",
-              borderRadius: 24,
+              borderRadius: 15,
+              color: "#071009",
+              background: "#BFFFC6",
               fontSize: 15,
-              fontWeight: 700,
+              fontWeight: 800,
+              fontFamily: "inherit",
               cursor: "pointer",
-              color: "rgb(var(--oui-color-primary-contrast))",
-              background: "rgb(var(--oui-color-primary))",
+              boxShadow: "none",
             }}
           >
-            <Download size={18} />
-            Install app
+            <Download size={19} />
+            Install Vorqexa
           </button>
+        ) : (
+          <ol
+            style={{
+              listStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: 9,
+              margin: "0 0 18px",
+              padding: 0,
+              textAlign: "left",
+            }}
+          >
+            <Step n={1}>
+              Open your browser's <strong>menu.</strong>
+            </Step>
+
+            <Step n={2}>
+              Select <strong>Install app</strong> or{" "}
+              <strong>Add to Home Screen.</strong>
+            </Step>
+          </ol>
         )}
 
         <button
           type="button"
           onClick={close}
           style={{
-            marginTop: 10,
-            padding: "8px 16px",
+            marginTop: 13,
+            padding: "9px 18px",
             border: "none",
+            borderRadius: 12,
             background: "transparent",
+            color: "rgba(255,255,255,0.55)",
+            fontFamily: "inherit",
             fontSize: 13,
-            color: "rgba(255,255,255,0.5)",
+            fontWeight: 600,
             cursor: "pointer",
           }}
         >
-          Not now
+          Maybe later
         </button>
       </div>
     </div>
